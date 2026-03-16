@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VidaSave - Download from YouTube, Facebook & Instagram</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <!-- MagicRings Background -->
+    <div id="magic-rings-bg"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-download"></i>
+                <span>VidaSave</span>
+            </div>
+            <nav class="nav">
+                <a href="#home" class="nav-link active">Home</a>
+                <a href="#features" class="nav-link">Features</a>
+                <a href="#supported" class="nav-link">Platforms</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    Download Videos from 
+                    <span class="gradient-text">Multiple Platforms</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Not too fast, but Free and quite Easy to Use. Support for YouTube, Facebook, and Instagram.
+                </p>
+
+                <!-- Download Form -->
+                <div class="download-card">
+                    <form id="downloadForm" class="download-form">
+                        <div class="input-group">
+                            <input 
+                                type="url" 
+                                id="videoUrl" 
+                                class="url-input" 
+                                placeholder="Paste video URL here..."
+                                required
+                            >
+                            <button type="submit" class="star-border" id="downloadBtn" style="--star-color:#B0E0E6; --star-speed:9s;">
+                                <div class="star-glow-bottom"></div>
+                                <div class="star-glow-top"></div>
+                                <span class="star-inner">
+                                    <i class="fas fa-download"></i>
+                                    <span>Download</span>
+                                </span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Progress Bar -->
+                    <div class="progress-container" id="progressContainer" style="display: none;">
+                        <div class="progress-header">
+                            <p class="progress-text" id="progressText">Processing…</p>
+                            <span class="progress-percent" id="progressPercent"></span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="progress-stats" id="progressStats"></div>
+                    </div>
+
+                    <!-- Result Section -->
+                    <div class="result-container" id="resultContainer" style="display: none;">
+                        <div class="result-card">
+                            <div class="result-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <h3 class="result-title" id="resultTitle">Ready to Download!</h3>
+                            <p class="result-info" id="resultInfo"></p>
+                            <button class="star-border" id="downloadFileBtn" style="--star-color:#E3DAC9; --star-speed:9s;">
+                                <div class="star-glow-bottom"></div>
+                                <div class="star-glow-top"></div>
+                                <span class="star-inner">
+                                    <i class="fas fa-download"></i>
+                                    Download File
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Error Message -->
+                    <div class="error-container" id="errorContainer" style="display: none;">
+                        <div class="error-card">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <p id="errorMessage"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cookies Status Panel -->
+                <div class="cookies-panel" id="cookiesPanel">
+                    <div class="cookies-status" id="cookiesStatus">
+                        <span class="cookies-dot" id="cookiesDot"></span>
+                        <span id="cookiesLabel">Checking authentication…</span>
+                    </div>
+                    <label class="cookies-upload-btn" for="cookiesFileInput">
+                        <i class="fas fa-key"></i> Upload cookies.txt
+                        <input type="file" id="cookiesFileInput" accept=".txt" style="display:none;">
+                    </label>
+                </div>
+
+                <!-- Supported Platforms -->
+                <div class="platform-badges">
+                    <div class="platform-badge youtube">
+                        <i class="fab fa-youtube"></i>
+                        <span>YouTube</span>
+                    </div>
+                    <div class="platform-badge facebook">
+                        <i class="fab fa-facebook"></i>
+                        <span>Facebook</span>
+                    </div>
+                    <div class="platform-badge instagram">
+                        <i class="fab fa-instagram"></i>
+                        <span>Instagram</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="container">
+            <h2 class="section-title">Why Choose VidaSave?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h3>Not Too Fast</h3>
+                    <p>Sometimes it takes patience to get what you want</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Secure & Safe</h3>
+                    <p>Your privacy is protected. We don't store any of your data</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3>Fully Responsive</h3>
+                    <p>Works perfectly on all devices - desktop, tablet, and mobile</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-infinity"></i>
+                    </div>
+                    <h3>Unlimited Downloads</h3>
+                    <p>Download as many videos as you want, completely free</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-hd-video"></i>
+                    </div>
+                    <h3>High Quality</h3>
+                    <p>Get videos in the best available quality</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3>No Registration</h3>
+                    <p>Start downloading immediately without creating an account</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Supported Platforms Section -->
+    <section class="supported" id="supported">
+        <div class="container">
+            <h2 class="section-title">Supported Platforms</h2>
+            <div class="platforms-grid">
+                <div class="platform-card youtube-card">
+                    <div class="platform-icon">
+                        <i class="fab fa-youtube"></i>
+                    </div>
+                    <h3>YouTube</h3>
+                    <p>Download videos from the world's largest video platform</p>
+                </div>
+                <div class="platform-card facebook-card">
+                    <div class="platform-icon">
+                        <i class="fab fa-facebook"></i>
+                    </div>
+                    <h3>Facebook</h3>
+                    <p>Save videos and photos from Facebook easily</p>
+                </div>
+                <div class="platform-card instagram-card">
+                    <div class="platform-icon">
+                        <i class="fab fa-instagram"></i>
+                    </div>
+                    <h3>Instagram</h3>
+                    <p>Download reels, videos, and IGTV content</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <i class="fas fa-download"></i>
+                    <span>VidaSave</span>
+                </div>
+                <p class="footer-text">
+                    Download videos from multiple platforms easily and quickly.
+                </p>
+                <div class="footer-social">
+                    <a href="#" class="social-link"><i class="fab fa-facebook"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-github"></i></a>
+                </div>
+                <p class="footer-copyright">
+                    © 2026 VidaSave. All rights reserved. &nbsp;·&nbsp;
+                    <a href="/privacy" style="color: #B0E0E6; text-decoration: none;">Privacy Policy</a>
+                    &nbsp;·&nbsp;
+                    <a href="/terms" style="color: #B0E0E6; text-decoration: none;">Terms of Service</a>
+                    &nbsp;·&nbsp;
+                    <a href="/dmca" style="color: #B0E0E6; text-decoration: none;">DMCA</a>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Disclaimer Banner -->
+    <div class="disclaimer-banner">
+        <i class="fas fa-shield-alt"></i>
+        VidaSave is intended for downloading content you own or have rights to. Downloading copyrighted content without permission may violate applicable laws. &nbsp;
+        <a href="/terms">Terms</a> · <a href="/dmca">DMCA</a>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <!-- Info Notification -->
+    <div class="info-toast" id="infoToast">
+        <div class="info-toast-icon"><i class="fas fa-info-circle"></i></div>
+        <div class="info-toast-text">
+            <strong>Heads up!</strong>
+            Longer videos mean larger file sizes — this is because VidaSave always downloads at the highest quality available.
+        </div>
+        <button class="info-toast-close" id="infoToastClose"><i class="fas fa-times"></i></button>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/magic-rings.js') }}"></script>
+</body>
+</html>

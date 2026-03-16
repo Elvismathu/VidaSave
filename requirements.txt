@@ -1,0 +1,9 @@
+Flask
+Flask-Bootstrap
+werkzeug
+gunicorn
+requests
+bs4
+fake-useragent
+yt-dlp>=2024.11.4
+imageio-ffmpeg
