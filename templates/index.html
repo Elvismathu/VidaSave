@@ -109,6 +109,9 @@
                         <i class="fas fa-key"></i> Upload cookies.txt
                         <input type="file" id="cookiesFileInput" accept=".txt" style="display:none;">
                     </label>
+                    <button type="button" class="cookies-help-btn" id="cookiesHelpBtn" aria-haspopup="dialog">
+                        <i class="fas fa-circle-question"></i> How do I get it?
+                    </button>
                 </div>
 
                 <!-- Supported Platforms -->
@@ -251,6 +254,58 @@
         VidaSave is intended for downloading content you own or have rights to. Downloading copyrighted content without permission may violate applicable laws. &nbsp;
         <a href="/terms">Terms</a> · <a href="/dmca">DMCA</a>
     </div>
+    <!-- Cookies guide -->
+    <dialog id="cookiesGuide" class="guide" aria-labelledby="guideTitle">
+        <div class="guide-head">
+            <div>
+                <p class="guide-kicker">YouTube sign-in</p>
+                <h2 id="guideTitle">Upload your cookies in 4 steps</h2>
+            </div>
+            <button type="button" class="guide-close" id="guideClose" aria-label="Close guide"><i class="fas fa-xmark"></i></button>
+        </div>
+        <p class="guide-lead">YouTube sometimes asks downloaders to prove they're signed in. A cookies file lets VidaSave do that for you. It takes about a minute.</p>
+
+        <ol class="guide-steps">
+            <li>
+                <span class="guide-num">1</span>
+                <div>
+                    <h3>Install a cookie exporter</h3>
+                    <p>Pick the one for your browser.</p>
+                    <div class="guide-links">
+                        <a href="https://chrome.google.com/webstore/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc" target="_blank" rel="noopener"><i class="fab fa-chrome"></i> Chrome / Edge</a>
+                        <a href="https://addons.mozilla.org/en-US/firefox/addon/cookies-txt/" target="_blank" rel="noopener"><i class="fab fa-firefox-browser"></i> Firefox</a>
+                    </div>
+                </div>
+            </li>
+            <li>
+                <span class="guide-num">2</span>
+                <div>
+                    <h3>Sign in to YouTube in a private window</h3>
+                    <p>Open an incognito / private window, log in at <b>youtube.com</b>, then open <code>youtube.com/robots.txt</code> in that same tab. Don't use other YouTube tabs afterwards, or the cookies may expire sooner.</p>
+                </div>
+            </li>
+            <li>
+                <span class="guide-num">3</span>
+                <div>
+                    <h3>Export the file</h3>
+                    <p>Click the extension icon and choose <b>Export</b> / <b>Download</b>. Save it as <code>cookies.txt</code>.</p>
+                </div>
+            </li>
+            <li>
+                <span class="guide-num">4</span>
+                <div>
+                    <h3>Drop it here</h3>
+                    <div class="guide-drop" id="guideDrop" tabindex="0" role="button" aria-label="Choose or drop cookies.txt">
+                        <i class="fas fa-cloud-arrow-up"></i>
+                        <span><b>Choose cookies.txt</b> or drag it in</span>
+                    </div>
+                </div>
+            </li>
+        </ol>
+
+        <p class="guide-note"><i class="fas fa-shield-halved"></i> Your cookies contain your login session. Use a spare Google account if you prefer, and re-export if downloads stop working later.</p>
+    </dialog>
+
 
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
     <!-- Info Notification -->
@@ -263,5 +318,7 @@
         <button class="info-toast-close" id="infoToastClose"><i class="fas fa-times"></i></button>
     </div>
     <script src="{{ url_for('static', filename='js/fx.js') }}"></script>
+
+
 </body>
 </html>

@@ -53,7 +53,8 @@ function showError(message) {
         'LOGIN_REQUIRED': {
             icon: '🔐',
             title: 'Login Required',
-            text: 'This video requires you to be signed into YouTube. Please log into YouTube in your browser and try again.',
+            text: 'YouTube wants proof you\'re signed in. Upload a cookies.txt file to continue.',
+            help: true,
         },
         'AGE_RESTRICTED': {
             icon: '🔞',
@@ -83,7 +84,7 @@ function showError(message) {
     }
 
     if (matched) {
-        errorMessage.innerHTML = `<strong>${matched.title}</strong><br><span style="font-size:0.88rem;opacity:0.85;margin-top:4px;display:block">${matched.text}</span>`;
+        errorMessage.innerHTML = `<strong>${matched.title}</strong><span class="err-text">${matched.text}</span>${matched.help ? '<button type="button" class="error-help-btn" onclick="openCookiesGuide()">Show me how <i class="fas fa-arrow-right"></i></button>' : ''}`;
     } else {
         errorMessage.textContent = message;
     }
@@ -540,3 +541,25 @@ checkCookiesStatus();
         toast.classList.add('hide');
     });
 })();
+
+
+// ── Cookies guide dialog ────────────────────────────────
+const cookiesGuide = document.getElementById('cookiesGuide');
+const cookiesInput = document.getElementById('cookiesFileInput');
+function openCookiesGuide() { if (cookiesGuide && !cookiesGuide.open) cookiesGuide.showModal(); }
+document.getElementById('cookiesHelpBtn').addEventListener('click', openCookiesGuide);
+document.getElementById('guideClose').addEventListener('click', () => cookiesGuide.close());
+cookiesGuide.addEventListener('click', (e) => { if (e.target === cookiesGuide) cookiesGuide.close(); });
+
+const guideDrop = document.getElementById('guideDrop');
+guideDrop.addEventListener('click', () => cookiesInput.click());
+guideDrop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cookiesInput.click(); } });
+['dragenter', 'dragover'].forEach(ev => guideDrop.addEventListener(ev, (e) => { e.preventDefault(); guideDrop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => guideDrop.addEventListener(ev, (e) => { e.preventDefault(); guideDrop.classList.remove('over'); }));
+guideDrop.addEventListener('drop', (e) => {
+    if (!e.dataTransfer.files.length) return;
+    cookiesInput.files = e.dataTransfer.files;
+    cookiesInput.dispatchEvent(new Event('change'));
+});
+// Close the guide as soon as a file is chosen (the main handler uploads it)
+cookiesInput.addEventListener('change', () => { if (cookiesInput.files.length && cookiesGuide.open) cookiesGuide.close(); });
