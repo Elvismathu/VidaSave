@@ -82,8 +82,8 @@ function showError(message) {
         'LOGIN_REQUIRED': {
             icon: '🔐',
             title: 'Login Required',
-            text: 'YouTube wants proof you\'re signed in. Upload a cookies.txt file to continue.',
-            help: true,
+            text: 'YouTube wants proof you\'re signed in.',
+            signin: true,
         },
         'AGE_RESTRICTED': {
             icon: '🔞',
@@ -112,15 +112,35 @@ function showError(message) {
         if (message.includes(key)) { matched = val; break; }
     }
 
-    if (matched) {
-        errorMessage.innerHTML = `<strong>${matched.title}</strong><span class="err-text">${matched.text}</span>${matched.help ? '<button type="button" class="error-help-btn" onclick="openCookiesGuide()">Show me how <i class="fas fa-arrow-right"></i></button>' : ''}`;
+    if (matched && matched.signin) {
+        errorMessage.innerHTML = `
+            <strong>${matched.title}</strong>
+            <span class="err-text">${matched.text}</span>
+            <ol class="signin-steps">
+                <li>
+                    <b>Sign in to YouTube</b> with the same Google account you use for your email, in this browser, then press Download again.
+                    <span class="err-actions">
+                        <a class="err-btn" href="https://www.youtube.com/" target="_blank" rel="noopener">Open YouTube <i class="fas fa-arrow-up-right-from-square"></i></a>
+                        <button type="button" class="err-btn solid" onclick="retryDownload()"><i class="fas fa-rotate-right"></i> Try again</button>
+                    </span>
+                </li>
+                <li>
+                    <b>Still blocked?</b> As a last resort, upload a cookies file.
+                    <span class="err-actions"><button type="button" class="err-btn" onclick="openCookiesGuide()"><i class="fas fa-key"></i> Upload cookies.txt</button></span>
+                </li>
+            </ol>`;
+        document.getElementById('cookiesPanel').hidden = false;   // cookie controls only appear now
+    } else if (matched) {
+        errorMessage.innerHTML = `<strong>${matched.title}</strong><span class="err-text">${matched.text}</span>`;
     } else {
         errorMessage.textContent = message;
     }
 
     errorContainer.style.display = 'block';
-    setTimeout(() => errorContainer.style.display = 'none', 9000);
+    if (!(matched && matched.signin)) setTimeout(() => errorContainer.style.display = 'none', 9000);
 }
+
+function retryDownload() { errorContainer.style.display = 'none'; downloadForm.requestSubmit(); }
 
 // Show progress
 function showProgress(text = 'Processing…', pct = 0, stats = {}) {
@@ -183,6 +203,7 @@ function listenProgress(taskId) {
 // Show result
 function showResult(title, info) {
     hideAllMessages();
+    document.querySelectorAll('.open-folder-btn').forEach(b => b.remove());
     resultContainer.style.display = 'block';
     resultTitle.textContent = title;
     resultInfo.textContent = info;
@@ -290,6 +311,30 @@ downloadFileBtn.addEventListener('click', async () => {
     const filename = currentDownloadData.filename;
     downloadFileBtn.disabled = true;
     downloadFileBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving…';
+
+    if (window.VIDASAVE_DESKTOP) {
+        try {
+            const r = await fetch('/api/save-local', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ filename }),
+            });
+            const d = await r.json();
+            if (!d.success) throw new Error(d.error || 'Could not save');
+            showResult('Saved to your Downloads folder', d.path);
+            const open = document.createElement('button');
+            open.type = 'button'; open.className = 'err-btn open-folder-btn';
+            open.innerHTML = '<i class="fas fa-folder-open"></i> Show folder';
+            open.style.cssText = 'margin-top:14px;color:var(--accent);border-color:var(--brand)';
+            open.onclick = () => fetch('/api/open-folder', { method: 'POST' });
+            resultInfo.after(open);
+        } catch (err) {
+            showError('Could not save file: ' + err.message);
+        } finally {
+            downloadFileBtn.disabled = false;
+            downloadFileBtn.innerHTML = '<i class="fas fa-download"></i> Download File';
+        }
+        return;
+    }
 
     try {
         // Fetch as blob — most reliable cross-browser save method
@@ -513,11 +558,12 @@ async function checkCookiesStatus() {
         const label = document.getElementById('cookiesLabel');
         if (data.cookies_loaded) {
             dot.className   = 'cookies-dot active';
-            label.textContent = '✓ YouTube cookies loaded — bot detection bypassed';
+            label.textContent = 'YouTube cookies loaded';
+            document.getElementById('cookiesPanel').hidden = false;
             label.style.color = '#3EB489';
         } else {
             dot.className   = 'cookies-dot inactive';
-            label.textContent = '⚠ No cookies.txt — upload one to fix bot detection';
+            label.textContent = 'No cookies.txt uploaded yet';
             label.style.color = '#f59e0b';
         }
     } catch (e) {
@@ -593,3 +639,17 @@ guideDrop.addEventListener('drop', (e) => {
 });
 // Close the guide as soon as a file is chosen (the main handler uploads it)
 cookiesInput.addEventListener('change', () => { if (cookiesInput.files.length && cookiesGuide.open) cookiesGuide.close(); });
+
+
+// ── Desktop app: open external links in the system browser ──
+if (window.VIDASAVE_DESKTOP) {
+    document.addEventListener('click', (e) => {
+        const a = e.target.closest && e.target.closest('a[href^="http"]');
+        if (!a) return;
+        e.preventDefault();
+        fetch('/api/open-external', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url: a.href }),
+        });
+    });
+}

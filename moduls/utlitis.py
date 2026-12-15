@@ -37,7 +37,8 @@ def build_video_format(quality='best'):
 
 
 # Path where the cookies file should be placed
-COOKIES_FILE = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'cookies.txt')
+DATA_DIR = os.environ.get('VIDASAVE_DATA_DIR') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+COOKIES_FILE = os.path.join(DATA_DIR, 'cookies.txt')
 
 def rand_str(n): return ''.join(random.choices(string.ascii_letters + string.digits + '-_', k=n))
 

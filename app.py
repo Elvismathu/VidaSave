@@ -1,10 +1,18 @@
 from flask import Flask, render_template, request, jsonify, send_file, Response, stream_with_context
 from moduls.utlitis import downloder, VALID_QUALITIES, VALID_MODES
-import os, json, time, uuid, threading
+import os, sys, json, time, uuid, threading, shutil, subprocess, webbrowser
+from pathlib import Path
 from werkzeug.utils import secure_filename
 
-app = Flask(__name__)
-app.config['UPLOAD_FOLDER'] = 'downloads'
+# Desktop build: bundled resources live in sys._MEIPASS, user data in VIDASAVE_DATA_DIR
+_BASE = getattr(sys, '_MEIPASS', os.path.dirname(os.path.abspath(__file__)))
+_DATA = os.environ.get('VIDASAVE_DATA_DIR')
+IS_DESKTOP = os.environ.get('VIDASAVE_DESKTOP') == '1'
+
+app = Flask(__name__,
+            template_folder=os.path.join(_BASE, 'templates'),
+            static_folder=os.path.join(_BASE, 'static'))
+app.config['UPLOAD_FOLDER'] = os.path.join(_DATA, 'downloads') if _DATA else 'downloads'
 app.config['MAX_CONTENT_LENGTH'] = 2 * 1024 * 1024 * 1024  # 2 GB
 
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
@@ -84,6 +92,10 @@ def _run_download(task_id, url, mode='video', quality='best'):
 
 
 # ── Routes ────────────────────────────────────────────────────────────────────
+
+@app.context_processor
+def _inject_desktop():
+    return {'desktop': IS_DESKTOP}
 
 @app.route('/')
 def index():
@@ -220,6 +232,51 @@ def download_file(filename):
         )
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 500
+
+@app.route('/api/save-local', methods=['POST'])
+def save_local():
+    """Desktop only: copy a finished download into the user's Downloads folder."""
+    if not IS_DESKTOP:
+        return jsonify({'success': False, 'error': 'Not available'}), 404
+    try:
+        name = secure_filename((request.get_json() or {}).get('filename', ''))
+        src  = Path(app.config['UPLOAD_FOLDER']) / name
+        if not name or not src.is_file():
+            return jsonify({'success': False, 'error': 'File not found'}), 404
+        dest_dir = Path.home() / 'Downloads'
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        dest, n = dest_dir / name, 1
+        while dest.exists():
+            dest = dest_dir / f"{src.stem} ({n}){src.suffix}"; n += 1
+        shutil.copy2(src, dest)
+        return jsonify({'success': True, 'path': str(dest), 'folder': str(dest_dir)})
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+@app.route('/api/open-folder', methods=['POST'])
+def open_folder():
+    """Desktop only: reveal the Downloads folder in the OS file manager."""
+    if not IS_DESKTOP:
+        return jsonify({'success': False}), 404
+    folder = str(Path.home() / 'Downloads')
+    try:
+        if sys.platform.startswith('win'):   os.startfile(folder)            # noqa
+        elif sys.platform == 'darwin':       subprocess.Popen(['open', folder])
+        else:                                subprocess.Popen(['xdg-open', folder])
+        return jsonify({'success': True})
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+@app.route('/api/open-external', methods=['POST'])
+def open_external():
+    """Desktop only: open an http(s) link in the user's default browser."""
+    if not IS_DESKTOP:
+        return jsonify({'success': False}), 404
+    url = (request.get_json() or {}).get('url', '')
+    if not url.startswith(('http://', 'https://')):
+        return jsonify({'success': False, 'error': 'Invalid URL'}), 400
+    webbrowser.open(url)
+    return jsonify({'success': True})
 
 @app.route('/api/supported-platforms')
 def supported_platforms():

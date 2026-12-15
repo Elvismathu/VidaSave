@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+    <script>window.VIDASAVE_DESKTOP = {{ 'true' if desktop else 'false' }};</script>
 </head>
 <body>
     <canvas id="stream-bg" aria-hidden="true"></canvas>
@@ -113,13 +114,13 @@
                     <div class="error-container" id="errorContainer" style="display: none;">
                         <div class="error-card">
                             <i class="fas fa-exclamation-circle"></i>
-                            <p id="errorMessage"></p>
+                            <div id="errorMessage" class="error-body"></div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Cookies Status Panel -->
-                <div class="cookies-panel" id="cookiesPanel">
+                <div class="cookies-panel" id="cookiesPanel" hidden>
                     <div class="cookies-status" id="cookiesStatus">
                         <span class="cookies-dot" id="cookiesDot"></span>
                         <span id="cookiesLabel">Checking authentication…</span>
@@ -277,12 +278,12 @@
     <dialog id="cookiesGuide" class="guide" aria-labelledby="guideTitle">
         <div class="guide-head">
             <div>
-                <p class="guide-kicker">YouTube sign-in</p>
+                <p class="guide-kicker">Last resort</p>
                 <h2 id="guideTitle">Upload your cookies in 4 steps</h2>
             </div>
             <button type="button" class="guide-close" id="guideClose" aria-label="Close guide"><i class="fas fa-xmark"></i></button>
         </div>
-        <p class="guide-lead">YouTube sometimes asks downloaders to prove they're signed in. A cookies file lets VidaSave do that for you. It takes about a minute.</p>
+        <p class="guide-lead">Only needed if signing in to YouTube with your Google account and trying again didn't help. A cookies file lets VidaSave prove you're signed in. It takes about a minute.</p>
 
         <ol class="guide-steps">
             <li>

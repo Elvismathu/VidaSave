@@ -626,3 +626,29 @@ body::before { inset: -20%; animation: aurora 22s ease-in-out infinite alternate
     .seg label { flex: 1; }
     .seg span { width: 100%; justify-content: center; }
 }
+
+/* ══ Sign-in suggestions (cookies last) ═══════════════════ */
+.error-body { flex: 1; min-width: 0; }
+.signin-steps { list-style: none; counter-reset: s; display: grid; gap: 12px; margin-top: 14px; }
+.signin-steps li {
+    counter-increment: s; position: relative; padding: 12px 14px 12px 46px;
+    background: color-mix(in srgb, var(--danger) 7%, transparent); border-radius: 10px;
+    font-size: .88rem; line-height: 1.55; color: var(--fg);
+}
+.signin-steps li::before {
+    content: counter(s); position: absolute; left: 12px; top: 12px; width: 24px; height: 24px; display: grid; place-items: center;
+    border-radius: 50%; background: var(--danger); color: #fff; font: 700 .75rem 'Sora', sans-serif;
+}
+.signin-steps li:last-child { background: transparent; border: 1px dashed color-mix(in srgb, var(--danger) 35%, transparent); color: var(--muted); }
+.signin-steps li:last-child::before { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+.signin-steps b { color: var(--fg); }
+.err-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.err-btn {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px;
+    border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); border-radius: 999px; background: transparent;
+    color: var(--danger); font: inherit; font-size: .84rem; font-weight: 600; text-decoration: none; cursor: pointer;
+    transition: background var(--t), transform var(--t);
+}
+.err-btn:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); }
+.err-btn.solid { background: var(--danger); color: #fff; border-color: var(--danger); }
+.err-btn.solid:hover { background: var(--danger); transform: translateY(-1px); filter: brightness(1.08); }
