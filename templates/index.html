@@ -59,6 +59,25 @@
                                 </span>
                             </button>
                         </div>
+                        <div class="options">
+                            <div class="seg" role="radiogroup" aria-label="Download format">
+                                <label><input type="radio" name="mode" value="video" checked><span><i class="fas fa-video"></i> Video</span></label>
+                                <label><input type="radio" name="mode" value="audio"><span><i class="fas fa-music"></i> Audio · MP3</span></label>
+                            </div>
+                            <div class="quality" id="qualityRow">
+                                <span class="opt-label" id="qualityLabel">Quality</span>
+                                <div class="chips" role="radiogroup" aria-labelledby="qualityLabel">
+                                    <label><input type="radio" name="quality" value="best" checked><span>Best</span></label>
+                                    <label><input type="radio" name="quality" value="2160"><span>4K</span></label>
+                                    <label><input type="radio" name="quality" value="1440"><span>1440p</span></label>
+                                    <label><input type="radio" name="quality" value="1080"><span>1080p</span></label>
+                                    <label><input type="radio" name="quality" value="720"><span>720p</span></label>
+                                    <label><input type="radio" name="quality" value="480"><span>480p</span></label>
+                                    <label><input type="radio" name="quality" value="360"><span>360p</span></label>
+                                </div>
+                            </div>
+                            <p class="audio-note" id="audioNote" hidden><i class="fas fa-circle-info"></i> Audio only, saved as MP3 in the best quality available.</p>
+                        </div>
                     </form>
 
                     <!-- Progress Bar -->

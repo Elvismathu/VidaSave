@@ -17,6 +17,35 @@ const loadingOverlay = document.getElementById('loadingOverlay');
 
 // State
 let currentDownloadData = null;
+let currentMode = 'video';
+
+// Format / quality options
+const modeRadios    = document.querySelectorAll('input[name="mode"]');
+const qualityRadios = document.querySelectorAll('input[name="quality"]');
+const qualityRow    = document.getElementById('qualityRow');
+const audioNote     = document.getElementById('audioNote');
+const getMode    = () => document.querySelector('input[name="mode"]:checked').value;
+const getQuality = () => document.querySelector('input[name="quality"]:checked').value;
+
+function syncOptions() {
+    const audio = getMode() === 'audio';
+    qualityRow.hidden = audio;      // quality applies to video only
+    audioNote.hidden  = !audio;
+    try { localStorage.setItem('vs-opts', JSON.stringify({ mode: getMode(), quality: getQuality() })); } catch (_) {}
+}
+(function restoreOptions() {
+    try {
+        const o = JSON.parse(localStorage.getItem('vs-opts') || 'null');
+        if (o) {
+            const m = document.querySelector(`input[name="mode"][value="${o.mode}"]`);
+            const q = document.querySelector(`input[name="quality"][value="${o.quality}"]`);
+            if (m) m.checked = true;
+            if (q) q.checked = true;
+        }
+    } catch (_) {}
+    syncOptions();
+})();
+[...modeRadios, ...qualityRadios].forEach(r => r.addEventListener('change', syncOptions));
 
 // Smooth scroll for navigation
 document.querySelectorAll('.nav-link').forEach(link => {
@@ -121,7 +150,7 @@ function listenProgress(taskId) {
         const d = JSON.parse(e.data);
 
         if (d.status === 'starting' || d.status === 'downloading') {
-            showProgress('Downloading…', d.percent || 0, {
+            showProgress(currentMode === 'audio' ? 'Downloading audio…' : 'Downloading…', d.percent || 0, {
                 size:        d.size,
                 downloaded:  d.downloaded,
                 speed:       d.speed,
@@ -129,12 +158,12 @@ function listenProgress(taskId) {
             });
 
         } else if (d.status === 'merging') {
-            showProgress('Merging video + audio…', 99, {});
+            showProgress(currentMode === 'audio' ? 'Converting to MP3…' : 'Merging video + audio…', 99, {});
 
         } else if (d.status === 'done') {
             activeSource.close(); activeSource = null;
             animateButton(downloadBtn, 'success');
-            showResult('Ready to Download!', `File size: ${d.size || 'unknown'}`);
+            showResult(currentMode === 'audio' ? 'Your MP3 is ready' : 'Your video is ready', `File size: ${d.size || 'unknown'}`);
             currentDownloadData = { filename: d.filename };
 
         } else if (d.status === 'error') {
@@ -232,6 +261,7 @@ downloadForm.addEventListener('submit', async (e) => {
     if (!url) return showError('Please enter a video URL');
     if (!validateUrl(url)) return showError('Invalid URL. Please enter a valid YouTube, Facebook, or Instagram URL');
 
+    currentMode = getMode();
     animateButton(downloadBtn, 'loading');
     showProgress('Starting download…', 0, {});
 
@@ -239,7 +269,7 @@ downloadForm.addEventListener('submit', async (e) => {
         const res  = await fetch('/api/download', {
             method:  'POST',
             headers: { 'Content-Type': 'application/json' },
-            body:    JSON.stringify({ url }),
+            body:    JSON.stringify({ url, mode: currentMode, quality: getQuality() }),
         });
         const data = await res.json();
         if (!data.success) throw new Error(data.error || 'Failed to start download');

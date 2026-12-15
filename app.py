@@ -1,5 +1,5 @@
 from flask import Flask, render_template, request, jsonify, send_file, Response, stream_with_context
-from moduls.utlitis import downloder
+from moduls.utlitis import downloder, VALID_QUALITIES, VALID_MODES
 import os, json, time, uuid, threading
 from werkzeug.utils import secure_filename
 
@@ -26,14 +26,15 @@ def _fmt_bytes(b):
         b /= 1024
     return f"{b:.1f} TB"
 
-def _run_download(task_id, url):
+def _run_download(task_id, url, mode='video', quality='best'):
     timestamp = str(int(time.time()))
     try:
         with downloder(url) as dl:
             platform    = dl.platform
-            output_file = f"{app.config['UPLOAD_FOLDER']}/{platform}_{timestamp}.mp4"
+            ext         = 'mp3' if mode == 'audio' else 'mp4'
+            output_file = f"{app.config['UPLOAD_FOLDER']}/{platform}_{timestamp}.{ext}"
 
-            _push(task_id, {'status': 'starting', 'percent': 0, 'speed': '', 'eta': '', 'size': '', 'downloaded': ''})
+            _push(task_id, {'status': 'starting', 'mode': mode, 'percent': 0, 'speed': '', 'eta': '', 'size': '', 'downloaded': ''})
 
             def on_progress(d):
                 if d.get('status') == 'downloading':
@@ -65,12 +66,13 @@ def _run_download(task_id, url):
                     })
 
                 elif d.get('status') == 'finished':
-                    _push(task_id, {'status': 'merging', 'percent': 99, 'eta': 'Merging…', 'speed': '', 'size': '', 'downloaded': ''})
+                    _push(task_id, {'status': 'merging', 'mode': mode, 'percent': 99, 'eta': 'Converting…' if mode == 'audio' else 'Merging…', 'speed': '', 'size': '', 'downloaded': ''})
 
-            final_file = dl.save_file(url, output_file=output_file, progress_callback=on_progress)
+            final_file = dl.save_file(url, output_file=output_file, progress_callback=on_progress, mode=mode, quality=quality)
 
             _push(task_id, {
                 'status':   'done',
+                'mode':     mode,
                 'percent':  100,
                 'filename': os.path.basename(final_file),
                 'size':     _fmt_bytes(os.path.getsize(final_file)),
@@ -137,9 +139,16 @@ def get_info():
 def start_download():
     """Start background download, return task_id for SSE progress."""
     try:
-        url = (request.get_json() or {}).get('url', '').strip()
+        body    = request.get_json() or {}
+        url     = body.get('url', '').strip()
+        mode    = str(body.get('mode', 'video')).lower()
+        quality = str(body.get('quality', 'best')).lower()
         if not url:
             return jsonify({'success': False, 'error': 'URL is required'}), 400
+        if mode not in VALID_MODES:
+            return jsonify({'success': False, 'error': 'Invalid format'}), 400
+        if quality not in VALID_QUALITIES:
+            quality = 'best'
 
         task_id = str(uuid.uuid4())
         with tasks_lock:
@@ -149,7 +158,7 @@ def start_download():
                 'filename': '', 'error': '', 'events': [],
             }
 
-        threading.Thread(target=_run_download, args=(task_id, url), daemon=True).start()
+        threading.Thread(target=_run_download, args=(task_id, url, mode, quality), daemon=True).start()
         return jsonify({'success': True, 'task_id': task_id})
 
     except Exception as e:
@@ -201,7 +210,7 @@ def download_file(filename):
 
         return Response(
             stream_with_context(stream()),
-            mimetype='video/mp4',
+            mimetype='audio/mpeg' if safe.lower().endswith('.mp3') else 'video/mp4',
             headers={
                 'Content-Disposition': f'attachment; filename="{safe}"',
                 'Content-Length':      str(file_size),

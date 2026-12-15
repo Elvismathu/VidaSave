@@ -19,6 +19,23 @@ _FORMAT = (
     '/best'
 )
 
+VALID_QUALITIES = ('best', '2160', '1440', '1080', '720', '480', '360')
+VALID_MODES = ('video', 'audio')
+
+
+def build_video_format(quality='best'):
+    """yt-dlp format string capped at the requested height, with safe fallbacks."""
+    if quality == 'best' or quality not in VALID_QUALITIES:
+        return _FORMAT
+    h = int(quality)
+    return (
+        f'bestvideo[height<={h}][ext=mp4]+bestaudio[ext=m4a]'
+        f'/bestvideo[height<={h}]+bestaudio'
+        f'/best[height<={h}]'
+        '/best'
+    )
+
+
 # Path where the cookies file should be placed
 COOKIES_FILE = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'cookies.txt')
 
@@ -64,22 +81,23 @@ class downloder:
     def youtube_video(self, quality=1080): return self._quick_info()
     def instagram_video(self): return self._quick_info()
 
-    def save_file(self, url, output_file='output_file.mp4', progress_callback=None):
-        """Download at max quality. Uses cookies.txt if present for authentication."""
+    def save_file(self, url, output_file='output_file.mp4', progress_callback=None, mode='video', quality='best'):
+        """Download video (capped at `quality`) or audio-only MP3. Uses cookies.txt if present."""
+        mode = mode if mode in VALID_MODES else 'video'
+        quality = quality if quality in VALID_QUALITIES else 'best'
+        ext = 'mp3' if mode == 'audio' else 'mp4'
         try:
             dir_path = os.path.dirname(output_file)
             if dir_path:
                 os.makedirs(dir_path, exist_ok=True)
 
-            base = output_file[:-4] if output_file.endswith('.mp4') else output_file
+            base = os.path.splitext(output_file)[0]
             cookies_exist = os.path.exists(COOKIES_FILE)
 
             if cookies_exist:
                 print(f"[yt-dlp] Using cookies from {COOKIES_FILE}")
 
             opts = {
-                'format': _FORMAT,
-                'merge_output_format': 'mp4',
                 'ffmpeg_location': _FFMPEG,
                 'prefer_ffmpeg': True,
                 'outtmpl': base + '.%(ext)s',
@@ -90,9 +108,23 @@ class downloder:
                 'concurrent_fragment_downloads': 16,
                 'buffersize': 1024 * 16,
                 'http_chunk_size': 10485760,
-                'postprocessors': [{'key': 'FFmpegVideoConvertor', 'preferedformat': 'mp4'}],
                 'progress_hooks': [progress_callback] if progress_callback else [],
             }
+            if mode == 'audio':
+                opts.update({
+                    'format': 'bestaudio/best',
+                    'postprocessors': [{
+                        'key': 'FFmpegExtractAudio',
+                        'preferredcodec': 'mp3',
+                        'preferredquality': '0',   # best VBR
+                    }],
+                })
+            else:
+                opts.update({
+                    'format': build_video_format(quality),
+                    'merge_output_format': 'mp4',
+                    'postprocessors': [{'key': 'FFmpegVideoConvertor', 'preferedformat': 'mp4'}],
+                })
 
             # Strategy 1: use uploaded cookies.txt if present
             # Strategy 2: auto-read from installed browser (no setup needed)
@@ -179,7 +211,7 @@ class downloder:
                     raise Exception(str(last_error))
 
             # Locate the saved file
-            final = base + '.mp4'
+            final = base + '.' + ext
             if not os.path.exists(final):
                 parent = os.path.dirname(base) or '.'
                 stem = os.path.basename(base)
