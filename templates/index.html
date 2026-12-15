@@ -11,6 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
+    <canvas id="stream-bg" aria-hidden="true"></canvas>
 
     <!-- Header -->
     <header class="header">
@@ -261,5 +262,6 @@
         </div>
         <button class="info-toast-close" id="infoToastClose"><i class="fas fa-times"></i></button>
     </div>
+    <script src="{{ url_for('static', filename='js/fx.js') }}"></script>
 </body>
 </html>
