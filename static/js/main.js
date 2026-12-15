@@ -83,7 +83,7 @@ function showError(message) {
     }
 
     if (matched) {
-        errorMessage.innerHTML = `<strong>${matched.icon} ${matched.title}</strong><br><span style="font-size:0.88rem;opacity:0.85;margin-top:4px;display:block">${matched.text}</span>`;
+        errorMessage.innerHTML = `<strong>${matched.title}</strong><br><span style="font-size:0.88rem;opacity:0.85;margin-top:4px;display:block">${matched.text}</span>`;
     } else {
         errorMessage.textContent = message;
     }

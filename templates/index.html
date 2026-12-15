@@ -6,12 +6,11 @@
     <title>VidaSave - Download from YouTube, Facebook & Instagram</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <!-- MagicRings Background -->
-    <div id="magic-rings-bg"></div>
 
     <!-- Header -->
     <header class="header">
@@ -32,9 +31,10 @@
     <section class="hero" id="home">
         <div class="container">
             <div class="hero-content">
+                <span class="eyebrow"><span class="eyebrow-dot"></span>Free · No sign-up · Best quality</span>
                 <h1 class="hero-title">
-                    Download Videos from 
-                    <span class="gradient-text">Multiple Platforms</span>
+                    Download videos from<br>
+                    <span class="gradient-text">multiple platforms.</span>
                 </h1>
                 <p class="hero-subtitle">
                     Not too fast, but Free and quite Easy to Use. Support for YouTube, Facebook, and Instagram.
@@ -51,9 +51,7 @@
                                 placeholder="Paste video URL here..."
                                 required
                             >
-                            <button type="submit" class="star-border" id="downloadBtn" style="--star-color:#B0E0E6; --star-speed:9s;">
-                                <div class="star-glow-bottom"></div>
-                                <div class="star-glow-top"></div>
+                            <button type="submit" class="star-border" id="downloadBtn">
                                 <span class="star-inner">
                                     <i class="fas fa-download"></i>
                                     <span>Download</span>
@@ -82,9 +80,7 @@
                             </div>
                             <h3 class="result-title" id="resultTitle">Ready to Download!</h3>
                             <p class="result-info" id="resultInfo"></p>
-                            <button class="star-border" id="downloadFileBtn" style="--star-color:#E3DAC9; --star-speed:9s;">
-                                <div class="star-glow-bottom"></div>
-                                <div class="star-glow-top"></div>
+                            <button class="star-border" id="downloadFileBtn">
                                 <span class="star-inner">
                                     <i class="fas fa-download"></i>
                                     Download File
@@ -136,7 +132,7 @@
     <!-- Features Section -->
     <section class="features" id="features">
         <div class="container">
-            <h2 class="section-title">Why Choose VidaSave?</h2>
+            <h2 class="section-title">Why VidaSave</h2>
             <div class="features-grid">
                 <div class="feature-card">
                     <div class="feature-icon">
@@ -233,11 +229,11 @@
                 </div>
                 <p class="footer-copyright">
                     © 2026 VidaSave. All rights reserved. &nbsp;·&nbsp;
-                    <a href="/privacy" style="color: #B0E0E6; text-decoration: none;">Privacy Policy</a>
+                    <a href="/privacy" >Privacy Policy</a>
                     &nbsp;·&nbsp;
-                    <a href="/terms" style="color: #B0E0E6; text-decoration: none;">Terms of Service</a>
+                    <a href="/terms" >Terms of Service</a>
                     &nbsp;·&nbsp;
-                    <a href="/dmca" style="color: #B0E0E6; text-decoration: none;">DMCA</a>
+                    <a href="/dmca" >DMCA</a>
                 </p>
             </div>
         </div>
@@ -265,7 +261,5 @@
         </div>
         <button class="info-toast-close" id="infoToastClose"><i class="fas fa-times"></i></button>
     </div>
-
-    <script src="{{ url_for('static', filename='js/magic-rings.js') }}"></script>
 </body>
 </html>
