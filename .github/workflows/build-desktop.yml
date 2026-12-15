@@ -4,6 +4,9 @@ on:
   push:
     tags: ['v*']
 
+permissions:
+  contents: write   # lets the workflow attach files to a Release
+
 jobs:
   build:
     strategy:

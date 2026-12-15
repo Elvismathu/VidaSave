@@ -1,3 +1,8 @@
+## Download
+
+**[Get the latest Windows / macOS / Linux app from Releases](../../releases/latest)**
+(Windows: download `VidaSave-windows.zip`, unzip it, open the `VidaSave` folder and run `VidaSave.exe`.)
+
 # VidaSave
 YOutube,INstagram and FAcebook video downloader
 
@@ -14,6 +19,8 @@ Finished files are saved straight to your **Downloads** folder.
 pip install -r requirements-desktop.txt      # Linux also: pip install "pywebview[qt]" PyQt6 PyQt6-WebEngine
 python desktop.py
 ```
+
+**Windows, easiest:** double-click `build_windows.bat` -> `dist\VidaSave\VidaSave.exe`
 
 **Build an installable app** (run on each OS you want to target)
 ```bash
