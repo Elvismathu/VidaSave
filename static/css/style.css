@@ -315,8 +315,6 @@ a { color: inherit; }
     .hero { padding: 72px 0 64px; }
     .nav { display: none; }
     .download-card { padding: 16px; }
-    .input-group { flex-direction: column; }
-    .star-border, .star-border .star-inner { width: 100%; }
     .features, .supported { padding: 72px 0; }
     .features-grid, .platforms-grid { grid-template-columns: 1fr; }
     .info-toast { bottom: 80px; }
@@ -620,12 +618,6 @@ body::before { inset: -20%; animation: aurora 22s ease-in-out infinite alternate
 .audio-note { display: flex; align-items: center; gap: 8px; font-size: .84rem; color: var(--muted); animation: fade .25s var(--ease); }
 .audio-note i { color: var(--accent); }
 
-@media (max-width: 640px) {
-    .options { flex-direction: column; align-items: stretch; }
-    .seg { display: flex; }
-    .seg label { flex: 1; }
-    .seg span { width: 100%; justify-content: center; }
-}
 
 /* ══ Sign-in suggestions (cookies last) ═══════════════════ */
 .error-body { flex: 1; min-width: 0; }
@@ -652,3 +644,54 @@ body::before { inset: -20%; animation: aurora 22s ease-in-out infinite alternate
 .err-btn:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); }
 .err-btn.solid { background: var(--danger); color: #fff; border-color: var(--danger); }
 .err-btn.solid:hover { background: var(--danger); transform: translateY(-1px); filter: brightness(1.08); }
+
+/* ══ Fluid sizing (clamp + rem: scales with the screen, no fixed px) ═════ */
+:root {
+    --control-h: clamp(3rem, 2.5rem + 2vw, 3.5rem);        /* inputs & main button */
+    --pill-h:    clamp(2.25rem, 2rem + 1vw, 2.5rem);       /* chips / toggle */
+    --pad-card:  clamp(1rem, .55rem + 1.9vw, 1.5rem);
+    --gap:       clamp(.75rem, .5rem + 1vw, 1rem);
+    --radius-card: clamp(1rem, .8rem + 1vw, 1.25rem);
+}
+
+.download-card { padding: var(--pad-card); border-radius: var(--radius-card); }
+
+/* URL field + button wrap by themselves: side by side when there is room, stacked when not */
+.input-group { flex-wrap: wrap; gap: var(--gap); align-items: stretch; }
+.url-input {
+    flex: 100 1 min(18rem, 100%);          /* grows far more than the button; basis in the row direction */
+    height: var(--control-h);
+    font-size: max(1rem, .9rem + .2vw);    /* never below 16px: no iOS zoom */
+    padding-inline: clamp(.875rem, .5rem + 1.4vw, 1.125rem);
+}
+.star-border { flex: 1 1 9rem; }
+.star-border .star-inner {
+    width: 100%; height: var(--control-h);
+    padding-inline: clamp(1.25rem, 1rem + 1.4vw, 1.75rem);
+    font-size: clamp(.95rem, .9rem + .25vw, 1.0625rem);
+}
+
+.options { gap: var(--gap) clamp(1rem, .5rem + 2vw, 1.5rem); margin-top: clamp(1rem, .7rem + 1.2vw, 1.25rem); }
+.seg { display: flex; flex: 0 1 22rem; max-width: 100%; }
+.seg label { flex: 1; }
+.seg span { width: 100%; justify-content: center; min-height: var(--pill-h); padding-inline: clamp(.75rem, .4rem + 1.5vw, 1rem); font-size: clamp(.82rem, .78rem + .2vw, .9rem); }
+.quality { gap: clamp(.5rem, .3rem + 1vw, .75rem); }
+.chips { gap: clamp(.375rem, .25rem + .6vw, .5rem); }
+.chips span {
+    min-height: var(--pill-h); min-width: clamp(3rem, 2.4rem + 2vw, 3.5rem);
+    padding-inline: clamp(.75rem, .5rem + 1vw, .9rem); font-size: clamp(.8rem, .76rem + .2vw, .875rem);
+}
+
+.disclaimer-banner { font-size: clamp(.68rem, .62rem + .25vw, .76rem); line-height: 1.4; padding: clamp(.5rem, .4rem + .5vw, .625rem) clamp(.875rem, .5rem + 2vw, 1.25rem); }
+body { padding-bottom: clamp(4.5rem, 3.5rem + 4vw, 3.5rem); }
+@media (min-width: 640px) { body { padding-bottom: 3.5rem; } }
+
+/* Fluid headline: fits even a 320px screen */
+.hero-title { font-size: clamp(1.875rem, 1rem + 4.6vw, 4rem); overflow-wrap: anywhere; }
+.hero-subtitle { font-size: clamp(1rem, .95rem + .3vw, 1.1rem); }
+.section-title { font-size: clamp(1.5rem, 1.1rem + 2vw, 2.25rem); }
+
+/* Never let content force the page wider than the screen */
+.hero .container { width: 100%; min-width: 0; }
+.hero-content { min-width: 0; }
+.eyebrow { max-width: 100%; white-space: normal; text-align: center; font-size: clamp(.7rem, .64rem + .3vw, .78rem); padding-inline: clamp(.75rem, .5rem + 1vw, .875rem); }
