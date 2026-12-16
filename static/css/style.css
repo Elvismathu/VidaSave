@@ -695,3 +695,20 @@ body { padding-bottom: clamp(4.5rem, 3.5rem + 4vw, 3.5rem); }
 .hero .container { width: 100%; min-width: 0; }
 .hero-content { min-width: 0; }
 .eyebrow { max-width: 100%; white-space: normal; text-align: center; font-size: clamp(.7rem, .64rem + .3vw, .78rem); padding-inline: clamp(.75rem, .5rem + 1vw, .875rem); }
+
+/* ══ Get the app (hosted site) ════════════════════════════ */
+.get-app { padding: clamp(4rem, 3rem + 5vw, 7rem) 0; border-top: 1px solid var(--border); }
+.get-app-lead { color: var(--muted); max-width: 40rem; margin: -2rem 0 2rem; font-size: clamp(.95rem, .9rem + .2vw, 1.05rem); }
+.get-app-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: clamp(.75rem, .5rem + 1vw, 1rem); }
+.app-card {
+    display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1.25rem; text-decoration: none; color: var(--fg);
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card, 1rem);
+    transition: border-color var(--t), transform var(--t);
+}
+.app-card:hover { border-color: var(--brand); transform: translateY(-2px); }
+.app-card > i { font-size: 1.75rem; color: var(--accent); width: 2rem; text-align: center; }
+.app-card span { display: flex; flex-direction: column; min-width: 0; }
+.app-card b { font-family: 'Sora', 'Manrope', sans-serif; font-weight: 600; }
+.app-card small { color: var(--muted); font-size: .82rem; }
+.get-app-note { margin-top: 1.25rem; font-size: .88rem; color: var(--muted); }
+.get-app-note a { color: var(--accent); text-underline-offset: 3px; }

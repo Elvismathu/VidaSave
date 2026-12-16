@@ -41,3 +41,11 @@ dist/
 assets/icon.ico
 assets/icon.icns
 *.spec
+
+# android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/www/
+.android-tmp/

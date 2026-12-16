@@ -113,17 +113,32 @@ function showError(message) {
     }
 
     if (matched && matched.signin) {
+        const L = window.VIDASAVE_LINKS || {};
+        let step1;
+        if (window.VIDASAVE_ANDROID) {
+            step1 = `<b>Sign in to YouTube</b> inside VidaSave with your Google account, tap <b>Done</b>, then try again.
+                <span class="err-actions">
+                    <button type="button" class="err-btn" onclick="openAppSignin()">Sign in to YouTube <i class="fas fa-arrow-right"></i></button>
+                    <button type="button" class="err-btn solid" onclick="retryDownload()"><i class="fas fa-rotate-right"></i> Try again</button>
+                </span>`;
+        } else if (window.VIDASAVE_DESKTOP) {
+            step1 = `<b>Sign in to YouTube</b> with the same Google account you use for your email, in your browser, then press Download again.
+                <span class="err-actions">
+                    <a class="err-btn" href="https://www.youtube.com/" target="_blank" rel="noopener">Open YouTube <i class="fas fa-arrow-up-right-from-square"></i></a>
+                    <button type="button" class="err-btn solid" onclick="retryDownload()"><i class="fas fa-rotate-right"></i> Try again</button>
+                </span>`;
+        } else {
+            step1 = `<b>Use the VidaSave app.</b> It downloads from your own device, so YouTube doesn't block it.
+                <span class="err-actions">
+                    <a class="err-btn solid" href="${L.windows || '#get-app'}" rel="noopener"><i class="fab fa-windows"></i> Windows</a>
+                    <a class="err-btn solid" href="${L.android || '#get-app'}" rel="noopener"><i class="fab fa-android"></i> Android</a>
+                </span>`;
+        }
         errorMessage.innerHTML = `
             <strong>${matched.title}</strong>
             <span class="err-text">${matched.text}</span>
             <ol class="signin-steps">
-                <li>
-                    <b>Sign in to YouTube</b> with the same Google account you use for your email, in this browser, then press Download again.
-                    <span class="err-actions">
-                        <a class="err-btn" href="https://www.youtube.com/" target="_blank" rel="noopener">Open YouTube <i class="fas fa-arrow-up-right-from-square"></i></a>
-                        <button type="button" class="err-btn solid" onclick="retryDownload()"><i class="fas fa-rotate-right"></i> Try again</button>
-                    </span>
-                </li>
+                <li>${step1}</li>
                 <li>
                     <b>Still blocked?</b> As a last resort, upload a cookies file.
                     <span class="err-actions"><button type="button" class="err-btn" onclick="openCookiesGuide()"><i class="fas fa-key"></i> Upload cookies.txt</button></span>
@@ -140,6 +155,7 @@ function showError(message) {
     if (!(matched && matched.signin)) setTimeout(() => errorContainer.style.display = 'none', 9000);
 }
 
+function openAppSignin() { fetch('/api/open-signin', { method: 'POST' }); }
 function retryDownload() { errorContainer.style.display = 'none'; downloadForm.requestSubmit(); }
 
 // Show progress

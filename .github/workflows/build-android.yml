@@ -1,0 +1,42 @@
+name: Build Android app
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+
+      - name: Render the web UI into the app's assets
+        run: |
+          pip install -r requirements.txt
+          python build_android_assets.py
+
+      - name: Build APK
+        run: gradle -p android assembleDebug --no-daemon
+
+      - name: Name the APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk VidaSave-android.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VidaSave-android
+          path: VidaSave-android.apk
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with: { files: VidaSave-android.apk }

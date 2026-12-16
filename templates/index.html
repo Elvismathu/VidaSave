@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
-    <script>window.VIDASAVE_DESKTOP = {{ 'true' if desktop else 'false' }};</script>
+    <script>window.VIDASAVE_DESKTOP = {{ 'true' if desktop else 'false' }}; window.VIDASAVE_ANDROID = {{ 'true' if android else 'false' }}; window.VIDASAVE_LINKS = {{ app_links|tojson }};</script>
 </head>
 <body>
     <canvas id="stream-bg" aria-hidden="true"></canvas>
@@ -233,6 +233,32 @@
             </div>
         </div>
     </section>
+
+
+    {% if not desktop %}
+    <!-- Get the app (web visitors only) -->
+    <section class="get-app" id="get-app">
+        <div class="container">
+            <h2 class="section-title">Get the app</h2>
+            <p class="get-app-lead">The VidaSave app downloads straight from your own device and connection, so YouTube doesn't treat it as a bot. It's the most reliable way to download from YouTube.</p>
+            <div class="get-app-grid">
+                <a class="app-card" href="{{ app_links.windows }}" rel="noopener">
+                    <i class="fab fa-windows"></i>
+                    <span><b>Windows</b><small>Unzip, then open VidaSave.exe</small></span>
+                </a>
+                <a class="app-card" href="{{ app_links.android }}" rel="noopener">
+                    <i class="fab fa-android"></i>
+                    <span><b>Android</b><small>Download the APK and install</small></span>
+                </a>
+                <a class="app-card" href="{{ app_links.macos }}" rel="noopener">
+                    <i class="fab fa-apple"></i>
+                    <span><b>macOS</b><small>Unzip, right-click, Open</small></span>
+                </a>
+            </div>
+            <p class="get-app-note"><a href="{{ app_links.all }}" rel="noopener">All downloads and older versions</a></p>
+        </div>
+    </section>
+    {% endif %}
 
     <!-- Footer -->
     <footer class="footer">

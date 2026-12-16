@@ -8,6 +8,9 @@ from werkzeug.utils import secure_filename
 _BASE = getattr(sys, '_MEIPASS', os.path.dirname(os.path.abspath(__file__)))
 _DATA = os.environ.get('VIDASAVE_DATA_DIR')
 IS_DESKTOP = os.environ.get('VIDASAVE_DESKTOP') == '1'
+IS_ANDROID = os.environ.get('VIDASAVE_ANDROID') == '1'
+GITHUB_REPO = os.environ.get('GITHUB_REPO', 'Elvismathu/VidaSave')   # owner/repo that hosts the Releases
+RELEASE_BASE = f'https://github.com/{GITHUB_REPO}/releases/latest'
 
 app = Flask(__name__,
             template_folder=os.path.join(_BASE, 'templates'),
@@ -95,7 +98,16 @@ def _run_download(task_id, url, mode='video', quality='best'):
 
 @app.context_processor
 def _inject_desktop():
-    return {'desktop': IS_DESKTOP}
+    return {
+        'desktop': IS_DESKTOP or IS_ANDROID,   # both run downloads locally on the user's device
+        'android': IS_ANDROID,
+        'app_links': {
+            'windows': f'{RELEASE_BASE}/download/VidaSave-windows.zip',
+            'android': f'{RELEASE_BASE}/download/VidaSave-android.apk',
+            'macos':   f'{RELEASE_BASE}/download/VidaSave-macos.zip',
+            'all':     RELEASE_BASE,
+        },
+    }
 
 @app.route('/')
 def index():
