@@ -36,7 +36,7 @@ python build_desktop.py        # -> dist/VidaSave  (Windows: VidaSave.exe, macOS
 ```
 `build_desktop.py` downloads `deno` (needed by yt-dlp for YouTube) and bundles it with ffmpeg.
 
-**Build all three automatically:** push this repo to GitHub, then run the *Build desktop apps* workflow
+**Build all three automatically:** push this repo to GitHub, then run the *Build & Release* workflow
 (Actions tab), or push a tag like `v1.0.0` to publish a release with the Windows, macOS and Linux downloads.
 
 Notes
@@ -63,7 +63,7 @@ inside the app (127.0.0.1 only) serves the UI and implements the same endpoints 
 - Keep the app open while a download runs; Android may pause it in the background.
 
 **Build the APK** (needs GitHub, or Android Studio locally)
-1. GitHub: run the *Build Android app* workflow (Actions tab) or push a tag like `v1.0.0`. The APK is the
+1. GitHub: run the *Build & Release* workflow (Actions tab) or push a tag like `v1.0.0`. The APK is the
    `VidaSave-android` artifact, and on tags it is attached to the Release as `VidaSave-android.apk`.
 2. Locally: `python build_android_assets.py`, then open the `android/` folder in Android Studio and press Run.
 

@@ -1,0 +1,86 @@
+name: Build & Release
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  # ── Desktop apps (Windows .exe, macOS, Linux) ──────────────────────────────
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: windows, extra: "" }
+          - { os: macos-latest,   name: macos,   extra: "" }
+          - { os: ubuntu-latest,  name: linux,   extra: "pywebview[qt] PyQt6 PyQt6-WebEngine" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Linux system libs
+        if: matrix.name == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libxkbcommon-x11-0 libxcb-cursor0
+      - run: pip install -r requirements-desktop.txt ${{ matrix.extra }}
+      - run: python build_desktop.py
+      - name: Package
+        shell: bash
+        run: |
+          cd dist
+          if [ "${{ matrix.name }}" = "windows" ]; then 7z a ../VidaSave-windows.zip VidaSave; \
+          elif [ "${{ matrix.name }}" = "macos" ]; then ditto -c -k --keepParent VidaSave.app ../VidaSave-macos.zip; \
+          else tar -czf ../VidaSave-linux.tar.gz VidaSave; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VidaSave-${{ matrix.name }}
+          path: VidaSave-${{ matrix.name }}.*
+
+  # ── Android APK ────────────────────────────────────────────────────────────
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      # ubuntu-latest already ships the Android SDK (ANDROID_HOME)
+      - name: Prepare Android SDK
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-34" "build-tools;34.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Render the web UI into the app's assets
+        run: |
+          pip install -r requirements.txt
+          python build_android_assets.py
+      - name: Build APK
+        run: gradle -p android assembleDebug --no-daemon
+      - name: Name the APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk VidaSave-android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VidaSave-android
+          path: VidaSave-android.apk
+
+  # ── One release with everything that built successfully ────────────────────
+  release:
+    needs: [desktop, android]
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true      # all builds land in dist/
+      - run: ls -la dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          fail_on_unmatched_files: false
