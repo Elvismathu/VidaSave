@@ -10,6 +10,16 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
     <script>window.VIDASAVE_DESKTOP = {{ 'true' if desktop else 'false' }}; window.VIDASAVE_ANDROID = {{ 'true' if android else 'false' }}; window.VIDASAVE_LINKS = {{ app_links|tojson }};</script>
+    <script>
+        // Apply the saved theme before first paint (no flash)
+        (function () {
+            try {
+                var m = localStorage.getItem('vs-theme');
+                if (m === 'light' || m === 'dark') document.documentElement.setAttribute('data-theme', m);
+                document.documentElement.setAttribute('data-theme-mode', m === 'light' || m === 'dark' ? m : 'system');
+            } catch (e) {}
+        })();
+    </script>
 </head>
 <body>
     <canvas id="stream-bg" aria-hidden="true"></canvas>
@@ -21,11 +31,16 @@
                 <i class="fas fa-download"></i>
                 <span>VidaSave</span>
             </div>
-            <nav class="nav">
-                <a href="#home" class="nav-link active">Home</a>
-                <a href="#features" class="nav-link">Features</a>
-                <a href="#supported" class="nav-link">Platforms</a>
-            </nav>
+            <div class="header-right">
+                <nav class="nav">
+                    <a href="#home" class="nav-link active">Home</a>
+                    <a href="#features" class="nav-link">Features</a>
+                    <a href="#supported" class="nav-link">Platforms</a>
+                </nav>
+                <button type="button" class="theme-toggle" id="themeToggle" aria-label="Change theme" title="Theme">
+                    <i class="fas fa-sun ic ic-light"></i><i class="fas fa-moon ic ic-dark"></i><i class="fas fa-circle-half-stroke ic ic-system"></i>
+                </button>
+            </div>
         </div>
     </header>
 
@@ -366,5 +381,6 @@
     <script src="{{ url_for('static', filename='js/fx.js') }}"></script>
 
 
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
 </body>
 </html>

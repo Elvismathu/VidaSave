@@ -16,7 +16,11 @@
     const cv = document.getElementById('stream-bg');
     if (!cv) return;
     const ctx = cv.getContext('2d');
-    const dark = window.matchMedia('(prefers-color-scheme: dark)');
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const isDarkNow = () => {
+        const t = document.documentElement.getAttribute('data-theme');
+        return t ? t === 'dark' : mq.matches;
+    };
     let W, H, dpr, parts = [], raf, last = 0;
 
     function resize() {
@@ -41,7 +45,7 @@
     function frame(t) {
         const dt = Math.min((t - last) / 1000, .05); last = t;
         ctx.clearRect(0, 0, W, H);
-        const isDark = dark.matches;
+        const isDark = isDarkNow();
         for (const p of parts) {
             p.y += p.v * dt;
             if (p.y - p.len > H) Object.assign(p, spawn(false), { x: Math.random() * W });

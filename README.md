@@ -29,7 +29,7 @@
 
 - **Video or audio:** pick **Video** with a quality of Best, 4K, 1440p, 1080p, 720p, 480p or 360p, or **Audio · MP3**.
 - **Live progress:** speed, size and time remaining, with a merging/converting step at the end.
-- **Light and dark themes** that follow your system, and a layout that scales from a small phone to a wide desktop.
+- **Light and dark themes:** a toggle in the header cycles Light, Dark and System (follows your device), and remembers your choice. The layout scales from a small phone to a wide desktop.
 - **Sign-in help built in:** when YouTube asks for a login, VidaSave shows what to do and has a step-by-step guide for uploading `cookies.txt` as a last resort.
 - **Apps that avoid the YouTube bot check:** they download from your own device and connection.
 
