@@ -1,6 +1,7 @@
 package app.vidasave
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
 import android.webkit.ValueCallback
@@ -23,12 +24,21 @@ class MainActivity : ComponentActivity() {
         fileCallback = null
     }
 
+    private fun isNight() =
+        (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+    /** The phone switched between light and dark: tell the page so "System" theme follows it live. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (::web.isInitialized) web.evaluateJavascript("window.VSTheme && VSTheme.refresh()", null)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         web = WebView(this)
         setContentView(web)
-        web.setBackgroundColor(0xFFF3FAF5.toInt())
+        web.setBackgroundColor(if (isNight()) 0xFF04130D.toInt() else 0xFFF3FAF5.toInt())   // no white flash in dark mode
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
 

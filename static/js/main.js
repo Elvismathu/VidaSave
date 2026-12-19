@@ -31,18 +31,16 @@ function syncOptions() {
     const audio = getMode() === 'audio';
     qualityRow.hidden = audio;      // quality applies to video only
     audioNote.hidden  = !audio;
-    try { localStorage.setItem('vs-opts', JSON.stringify({ mode: getMode(), quality: getQuality() })); } catch (_) {}
+    VSPrefs.set('opts', { mode: getMode(), quality: getQuality() });
 }
 (function restoreOptions() {
-    try {
-        const o = JSON.parse(localStorage.getItem('vs-opts') || 'null');
-        if (o) {
-            const m = document.querySelector(`input[name="mode"][value="${o.mode}"]`);
-            const q = document.querySelector(`input[name="quality"][value="${o.quality}"]`);
-            if (m) m.checked = true;
-            if (q) q.checked = true;
-        }
-    } catch (_) {}
+    const o = VSPrefs.get('opts');
+    if (o) {
+        const m = document.querySelector(`input[name="mode"][value="${o.mode}"]`);
+        const q = document.querySelector(`input[name="quality"][value="${o.quality}"]`);
+        if (m) m.checked = true;
+        if (q) q.checked = true;
+    }
     syncOptions();
 })();
 [...modeRadios, ...qualityRadios].forEach(r => r.addEventListener('change', syncOptions));

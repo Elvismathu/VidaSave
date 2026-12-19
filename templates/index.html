@@ -9,17 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
-    <script>window.VIDASAVE_DESKTOP = {{ 'true' if desktop else 'false' }}; window.VIDASAVE_ANDROID = {{ 'true' if android else 'false' }}; window.VIDASAVE_LINKS = {{ app_links|tojson }};</script>
-    <script>
-        // Apply the saved theme before first paint (no flash)
-        (function () {
-            try {
-                var m = localStorage.getItem('vs-theme');
-                if (m === 'light' || m === 'dark') document.documentElement.setAttribute('data-theme', m);
-                document.documentElement.setAttribute('data-theme-mode', m === 'light' || m === 'dark' ? m : 'system');
-            } catch (e) {}
-        })();
-    </script>
+    {% include '_boot.html' %}
 </head>
 <body>
     <canvas id="stream-bg" aria-hidden="true"></canvas>

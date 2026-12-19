@@ -7,16 +7,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
-    <script>
-        // Apply the saved theme before first paint (no flash)
-        (function () {
-            try {
-                var m = localStorage.getItem('vs-theme');
-                if (m === 'light' || m === 'dark') document.documentElement.setAttribute('data-theme', m);
-                document.documentElement.setAttribute('data-theme-mode', m === 'light' || m === 'dark' ? m : 'system');
-            } catch (e) {}
-        })();
-    </script>
+    {% include '_boot.html' %}
 </head>
 <body>
 

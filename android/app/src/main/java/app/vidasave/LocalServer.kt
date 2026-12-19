@@ -3,6 +3,7 @@ package app.vidasave
 import android.app.Application
 import android.app.DownloadManager
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
 import fi.iki.elonen.NanoHTTPD
 import fi.iki.elonen.NanoHTTPD.Response
@@ -42,6 +43,8 @@ class LocalServer(private val app: Application, private val dl: Downloader) : Na
             post && uri == "/upload-cookies" -> uploadCookies(s)
             post && uri == "/api/download" -> startDownload(s)
             get && uri.startsWith("/api/progress/") -> progress(uri.substringAfterLast('/'))
+            get && uri == "/api/prefs" -> getPrefs()
+            post && uri == "/api/prefs" -> setPref(s)
             post && uri == "/api/save-local" -> saveLocal(s)
             post && uri == "/api/open-folder" -> {
                 launch(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS))
@@ -84,6 +87,30 @@ class LocalServer(private val app: Application, private val dl: Downloader) : Na
         val res = newChunkedResponse(Status.OK, "text/event-stream", SseStream(task))
         res.addHeader("Cache-Control", "no-cache")
         return res
+    }
+
+    // ── Settings (theme, last format/quality) kept in the app's own storage, plus the phone's dark/light mode ──
+    private val prefsFile get() = File(dl.dataDir, "prefs.json")
+
+    private fun readPrefs(): JSONObject =
+        try { JSONObject(prefsFile.readText()) } catch (e: Exception) { JSONObject() }
+
+    private fun systemDark(): Boolean =
+        (app.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+    private fun getPrefs(): Response =
+        json(Status.OK, JSONObject().put("prefs", readPrefs()).put("systemDark", systemDark()))
+
+    private fun setPref(s: IHTTPSession): Response {
+        val b = body(s)
+        val key = b.optString("key")
+        if (key != "theme" && key != "opts") return fail(Status.BAD_REQUEST, "Unknown setting")
+        if (key == "theme" && b.optString("value") !in setOf("light", "dark", "system"))
+            return fail(Status.BAD_REQUEST, "Invalid theme")
+        val data = readPrefs()
+        data.put(key, b.get("value"))
+        prefsFile.writeText(data.toString())
+        return ok()
     }
 
     private fun saveLocal(s: IHTTPSession): Response {

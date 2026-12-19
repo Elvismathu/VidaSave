@@ -1,0 +1,74 @@
+<script>
+/* VidaSave boot: platform flags + settings store + theme (runs before first paint, so no flash).
+   Website: settings live in localStorage. Apps (desktop/Android): the page's address changes on every launch and the
+   embedded browser clears its storage, so settings are kept by the app itself (GET/POST /api/prefs). */
+window.VIDASAVE_DESKTOP = {{ 'true' if desktop else 'false' }};
+window.VIDASAVE_ANDROID = {{ 'true' if android else 'false' }};
+window.VIDASAVE_LINKS = {{ app_links|tojson }};
+(function () {
+    var root = document.documentElement, app = window.VIDASAVE_DESKTOP;
+    var data = {}, sysDark = null;
+
+    if (app) {
+        try {
+            var x = new XMLHttpRequest();
+            x.open('GET', '/api/prefs', false);            // local server: instant
+            x.send();
+            var j = JSON.parse(x.responseText);
+            data = j.prefs || {};
+            if (typeof j.systemDark === 'boolean') sysDark = j.systemDark;
+        } catch (e) {}
+    } else {
+        try {
+            data.theme = localStorage.getItem('vs-theme') || 'system';
+            data.opts = JSON.parse(localStorage.getItem('vs-opts') || 'null');
+        } catch (e) {}
+    }
+
+    window.VSPrefs = {
+        data: data, systemDark: sysDark,
+        get: function (k) { return this.data[k]; },
+        set: function (k, v) {
+            this.data[k] = v;
+            if (app) {
+                try {
+                    var r = new XMLHttpRequest();
+                    r.open('POST', '/api/prefs', true);
+                    r.setRequestHeader('Content-Type', 'application/json');
+                    r.send(JSON.stringify({ key: k, value: v }));
+                } catch (e) {}
+            } else {
+                try {
+                    if (k === 'theme') { if (v === 'system') localStorage.removeItem('vs-theme'); else localStorage.setItem('vs-theme', v); }
+                    else localStorage.setItem('vs-' + k, JSON.stringify(v));
+                } catch (e) {}
+            }
+        }
+    };
+
+    function effective(mode) {
+        if (mode === 'light' || mode === 'dark') return mode;
+        if (window.VSPrefs.systemDark !== null) return window.VSPrefs.systemDark ? 'dark' : 'light';   // device theme reported by the app
+        return null;                                                                                    // let the browser's media query decide
+    }
+    window.VSTheme = {
+        mode: function () { var m = window.VSPrefs.get('theme'); return (m === 'light' || m === 'dark') ? m : 'system'; },
+        apply: function (mode) {
+            var e = effective(mode);
+            if (e) root.setAttribute('data-theme', e); else root.removeAttribute('data-theme');
+            root.setAttribute('data-theme-mode', mode);
+        },
+        /* Re-read the device theme (apps only), e.g. when the window regains focus or the phone switches to dark */
+        refresh: function () {
+            if (!app) return;
+            var self = this;
+            fetch('/api/prefs').then(function (r) { return r.json(); }).then(function (j) {
+                if (typeof j.systemDark === 'boolean') window.VSPrefs.systemDark = j.systemDark;
+                self.apply(self.mode());
+                window.dispatchEvent(new Event('themechange'));
+            }).catch(function () {});
+        }
+    };
+    window.VSTheme.apply(window.VSTheme.mode());
+})();
+</script>

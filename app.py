@@ -245,6 +245,55 @@ def download_file(filename):
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 500
 
+def _system_dark():
+    """True/False if the OS theme can be read, else None (the browser's own media query is used)."""
+    try:
+        if sys.platform.startswith('win'):
+            import winreg
+            k = winreg.OpenKey(winreg.HKEY_CURRENT_USER, r'Software\Microsoft\Windows\CurrentVersion\Themes\Personalize')
+            return winreg.QueryValueEx(k, 'AppsUseLightTheme')[0] == 0
+        if sys.platform == 'darwin':
+            r = subprocess.run(['defaults', 'read', '-g', 'AppleInterfaceStyle'], capture_output=True, text=True, timeout=2)
+            return r.stdout.strip().lower() == 'dark'
+        r = subprocess.run(['gsettings', 'get', 'org.gnome.desktop.interface', 'color-scheme'],
+                           capture_output=True, text=True, timeout=2)
+        if r.returncode == 0 and r.stdout.strip():
+            return 'dark' in r.stdout
+    except Exception:
+        pass
+    return None
+
+
+def _prefs_path():
+    return Path(_DATA or '.') / 'prefs.json'
+
+
+def _read_prefs():
+    try:
+        return json.loads(_prefs_path().read_text(encoding='utf-8'))
+    except Exception:
+        return {}
+
+
+@app.route('/api/prefs', methods=['GET', 'POST'])
+def prefs():
+    """Desktop only: settings (theme, last format/quality) kept in the app's data folder."""
+    if not IS_DESKTOP:
+        return jsonify({'success': False}), 404
+    if request.method == 'GET':
+        return jsonify({'prefs': _read_prefs(), 'systemDark': _system_dark()})
+    body = request.get_json() or {}
+    key, value = body.get('key'), body.get('value')
+    if key == 'theme' and value not in ('light', 'dark', 'system'):
+        return jsonify({'success': False, 'error': 'Invalid theme'}), 400
+    if key not in ('theme', 'opts'):
+        return jsonify({'success': False, 'error': 'Unknown setting'}), 400
+    data = _read_prefs(); data[key] = value
+    _prefs_path().parent.mkdir(parents=True, exist_ok=True)
+    _prefs_path().write_text(json.dumps(data), encoding='utf-8')
+    return jsonify({'success': True})
+
+
 @app.route('/api/save-local', methods=['POST'])
 def save_local():
     """Desktop only: copy a finished download into the user's Downloads folder."""

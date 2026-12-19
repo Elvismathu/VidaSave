@@ -58,7 +58,7 @@ def main():
 
     import webview
     webview.create_window(APP_NAME, url, width=1180, height=820, min_size=(420, 600), background_color='#f3faf5')
-    webview.start()
+    webview.start(private_mode=False, storage_path=str(_data_dir() / 'webview'))
     server.shutdown()
 
 
